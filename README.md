@@ -356,14 +356,13 @@ research-paper-intelligence/
 
 Going into this I had read about RAG and semantic search at a high level, but building the pipeline end to end made the concepts much more concrete. A few things that were not obvious until actually implementing them:
 
-**Embeddings compress information.** Exact technical names like "SQuAD" and "BERT" get folded into broader semantic directions. This is useful for generalization but a real problem when the user is looking for something specific. Hybrid search was a direct solution to that observation, not something I added speculatively.
+**Embeddings compress information.** Semantic search generalizes exact names like "BERT" or "SQuAD" into broader concepts, so it was missing precise matches. Adding BM25 on top fixed this directly — the score jumped from 0.64 to 0.90.
 
-**Batching matters.** Running the BART summarizer on five papers one at a time versus in a single batch call made a noticeable difference in speed. The model has fixed overhead per call that you pay regardless of input size.
+**Batching matters.** Calling the summarizer once with all five papers instead of five separate calls made a clear speed difference. The model has fixed startup cost per call regardless of how much text you send.
 
-**Rule-based NER is underrated for specialized domains.** The general spaCy model has no concept of what an optimizer or a loss function is. A small, well-crafted pattern dictionary outperforms a general model on this specific domain without any training data.
+**Rule-based NER is underrated for specialized domains.** The default en_core_web_sm model is trained on general web text — it had no concept of what an optimizer, a loss function, or an evaluation metric was. A small pattern dictionary with domain-specific terms like Adam, cross-entropy, and F1 outperformed it immediately without any training data needed.
 
-**The score number alone is not the full story.** A score of 0.64 versus 0.90 sounds like a big gap, but what it actually represents is whether the right paper is ranked first or fourth. The ranking is what the user experiences, not the raw number.
+**KeyBERT with MMR.** Without MMR, the extracted keywords were near-duplicates — "neural network", "deep neural network", "neural net" all in the same list. Enabling MMR diversified the output so each keyword actually added something different.
 
 ---
 
-*Built on the CShorten/ML-ArXiv-Papers dataset via Hugging Face. Models used: all-MiniLM-L6-v2 (Sentence Transformers), facebook/bart-large-cnn (Hugging Face Transformers), KeyBERT 0.8.5.*
